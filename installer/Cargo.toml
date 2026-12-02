@@ -1,0 +1,26 @@
+[package]
+name = "open-broadcast-pro-setup"
+version = "1.0.0"
+edition = "2021"
+description = "Open Broadcast Pro setup"
+
+[[bin]]
+name = "OpenBroadcastPro-Setup"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow"] }
+egui = "0.31.1"
+rfd = "0.15"
+miniz_oxide = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_System_Threading", "Win32_Security"] }
+
+[build-dependencies]
+miniz_oxide = "0.8"
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"

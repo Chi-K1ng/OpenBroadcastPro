@@ -1,0 +1,1012 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "select mode 0 smWeighted",
+   "group": "rotation",
+   "value": "balance ascending, then weight descending",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 1 smPriority",
+   "group": "rotation",
+   "value": "weight descending, then balance ascending",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 2 smRandom",
+   "group": "rotation",
+   "value": "random pick",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 3 smMRP",
+   "group": "rotation",
+   "value": "date played, newest first",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 4 smLRP",
+   "group": "rotation",
+   "value": "date played, oldest first",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 5 smMRPA",
+   "group": "rotation",
+   "value": "artist date played newest first, then date played oldest first",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 6 smLRPA",
+   "group": "rotation",
+   "value": "artist date played oldest first, then date played oldest first",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "select mode 7 smLemmingLogic",
+   "group": "rotation",
+   "value": "random one of modes 0,1,2,4,6",
+   "source": "function 0x5c0910, names at 0x645644"
+  },
+  {
+   "name": "queue song tries before giving up",
+   "group": "rotation",
+   "value": 20,
+   "unit": "tries",
+   "source": "function 0x77ce90 / 0x7a0ac8"
+  },
+  {
+   "name": "after giving up, DJ mode becomes",
+   "group": "rotation",
+   "value": "Play only Queue",
+   "source": "function 0x7a0ac8"
+  },
+  {
+   "name": "on play, balance change",
+   "group": "rotation",
+   "value": "balance + 1/weight",
+   "source": "statement at 0x5ce370 (function 0x5cdef8)"
+  },
+  {
+   "name": "on play, date stamps",
+   "group": "rotation",
+   "value": "song, plus every song with the same artist, title or album",
+   "source": "statements at 0x5ce420, 0x5ce46c, 0x5ce4b4"
+  },
+  {
+   "name": "weight reduction on play",
+   "group": "rotation",
+   "value": 0.5,
+   "unit": "weight",
+   "source": "window design resource TFRMLOGIC_CATEGORY, statement 0x6466ac"
+  },
+  {
+   "name": "weight increase on request",
+   "group": "rotation",
+   "value": 5,
+   "unit": "weight",
+   "source": "window design resource TFRMLOGIC_CATEGORY, statement 0x64688c"
+  },
+  {
+   "name": "minimum weight for simple weighted rotation",
+   "group": "rotation",
+   "value": 10,
+   "unit": "weight",
+   "source": "window design resource TFRMLOGIC_WEIGHTED, 0x6109b4"
+  },
+  {
+   "name": "simple weighted rotation picks randomly among best",
+   "group": "rotation",
+   "value": 10,
+   "unit": "songs",
+   "source": "function 0x61079c"
+  },
+  {
+   "name": "default song weight",
+   "group": "rotation",
+   "value": 50,
+   "unit": "weight",
+   "source": "songlist table definition"
+  },
+  {
+   "name": "Power hit weight from",
+   "group": "rotation",
+   "value": 80,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Power hit weight below",
+   "group": "rotation",
+   "value": 101,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Heavy rotation weight from",
+   "group": "rotation",
+   "value": 60,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Heavy rotation weight below",
+   "group": "rotation",
+   "value": 80,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Medium rotation weight from",
+   "group": "rotation",
+   "value": 40,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Medium rotation weight below",
+   "group": "rotation",
+   "value": 60,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Light rotation weight from",
+   "group": "rotation",
+   "value": 20,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Light rotation weight below",
+   "group": "rotation",
+   "value": 40,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Rare rotation weight from",
+   "group": "rotation",
+   "value": 10,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "Rare rotation weight below",
+   "group": "rotation",
+   "value": 20,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "No rotation weight from",
+   "group": "rotation",
+   "value": 0,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "No rotation weight below",
+   "group": "rotation",
+   "value": 10,
+   "unit": "weight",
+   "source": "function 0x6591c4"
+  },
+  {
+   "name": "weight set when dropped on a rotation band",
+   "group": "rotation",
+   "value": "(from + below) / 2",
+   "source": "function 0x65aa28"
+  },
+  {
+   "name": "weight balance reset",
+   "group": "rotation",
+   "value": "clamp weight 1..99, balance = 1/weight",
+   "source": "statements 0x7a1594-0x7a160c"
+  },
+  {
+   "name": "default clockwheel",
+   "group": "rotation",
+   "value": "Cat['Tracks'] smLemmingLogic; Cat['Music (All)'] smLRPA; Cat['Music (All)'] smWeighted (all EnforceRules)",
+   "source": "text at 0x6461e4"
+  },
+  {
+   "name": "same artist not within",
+   "group": "repeat rules",
+   "value": 120,
+   "unit": "minutes",
+   "source": "window design resource TFRMPLAYLISTRULES, check in function 0x64c484"
+  },
+  {
+   "name": "same title not within",
+   "group": "repeat rules",
+   "value": 240,
+   "unit": "minutes",
+   "source": "window design resource TFRMPLAYLISTRULES, check in function 0x64c484"
+  },
+  {
+   "name": "same track not within",
+   "group": "repeat rules",
+   "value": 240,
+   "unit": "minutes",
+   "source": "window design resource TFRMPLAYLISTRULES, check in function 0x64c484"
+  },
+  {
+   "name": "same album not within",
+   "group": "repeat rules",
+   "value": 60,
+   "unit": "minutes",
+   "source": "window design resource TFRMPLAYLISTRULES, check in function 0x64c484"
+  },
+  {
+   "name": "also excluded",
+   "group": "repeat rules",
+   "value": "artists, albums and titles already queued, and the song on air",
+   "source": "function 0x64c484"
+  },
+  {
+   "name": "songs kept in queue",
+   "group": "repeat rules",
+   "value": 0,
+   "unit": "songs",
+   "source": "window design resource TFRMPLAYLISTRULES"
+  },
+  {
+   "name": "votes per viewer",
+   "group": "requests",
+   "value": 2,
+   "unit": "requests",
+   "source": "window design resource TFRMREQUESTRULES"
+  },
+  {
+   "name": "vote interval",
+   "group": "requests",
+   "value": 60,
+   "unit": "minutes",
+   "source": "window design resource TFRMREQUESTRULES"
+  },
+  {
+   "name": "daily limit",
+   "group": "requests",
+   "value": 10,
+   "unit": "requests",
+   "source": "window design resource TFRMREQUESTRULES"
+  },
+  {
+   "name": "request delay",
+   "group": "requests",
+   "value": 0,
+   "unit": "minutes",
+   "source": "window design resource TFRMREQUESTRULES"
+  },
+  {
+   "name": "where requests go",
+   "group": "requests",
+   "value": "bottom of queue",
+   "source": "window design resource TFRMREQUESTRULES"
+  },
+  {
+   "name": "web request port",
+   "group": "requests",
+   "value": 1221,
+   "unit": "port",
+   "source": "window design resource TFRMHTTPHANDLER"
+  },
+  {
+   "name": "web request address",
+   "group": "requests",
+   "value": "/req/?songID=N&host=ADDRESS",
+   "source": "shipped web page script"
+  },
+  {
+   "name": "code 200",
+   "group": "requests",
+   "value": "request OK",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 600",
+   "group": "requests",
+   "value": "song offline",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 601",
+   "group": "requests",
+   "value": "title recently played",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 602",
+   "group": "requests",
+   "value": "artist recently played",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 603",
+   "group": "requests",
+   "value": "title in queue",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 604",
+   "group": "requests",
+   "value": "artist in queue",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 605",
+   "group": "requests",
+   "value": "title in request list",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 606",
+   "group": "requests",
+   "value": "artist in request list",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 607",
+   "group": "requests",
+   "value": "album recently played",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 608",
+   "group": "requests",
+   "value": "album in request list",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 609",
+   "group": "requests",
+   "value": "track recently played",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 610",
+   "group": "requests",
+   "value": "track in queue",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 611",
+   "group": "requests",
+   "value": "track in request list",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 612",
+   "group": "requests",
+   "value": "album in queue",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 700",
+   "group": "requests",
+   "value": "invalid request",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 701",
+   "group": "requests",
+   "value": "banned",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 703",
+   "group": "requests",
+   "value": "song ID invalid",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 704",
+   "group": "requests",
+   "value": "interval limit reached",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 705",
+   "group": "requests",
+   "value": "daily limit reached",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 706",
+   "group": "requests",
+   "value": "requests disabled",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 707",
+   "group": "requests",
+   "value": "address not allowed",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "code 708",
+   "group": "requests",
+   "value": "already requested",
+   "source": "function 0x649fec"
+  },
+  {
+   "name": "fade in enabled",
+   "group": "fading",
+   "value": true,
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade in time",
+   "group": "fading",
+   "value": 500,
+   "unit": "ms",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade in level",
+   "group": "fading",
+   "value": 80,
+   "unit": "%",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade in curve",
+   "group": "fading",
+   "value": "S-Curve",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade out enabled",
+   "group": "fading",
+   "value": true,
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade out time",
+   "group": "fading",
+   "value": 5000,
+   "unit": "ms",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade out level",
+   "group": "fading",
+   "value": 90,
+   "unit": "%",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "fade out curve",
+   "group": "fading",
+   "value": "S-Curve",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "crossfade mode",
+   "group": "fading",
+   "value": "Auto detect (dB level)",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "crossfade trigger",
+   "group": "fading",
+   "value": -7,
+   "unit": "dB",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "crossfade shortest",
+   "group": "fading",
+   "value": 100,
+   "unit": "ms",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "crossfade longest",
+   "group": "fading",
+   "value": 6000,
+   "unit": "ms",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "crossfade fixed point",
+   "group": "fading",
+   "value": -5000,
+   "unit": "ms",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "gap killer on",
+   "group": "fading",
+   "value": true,
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "song gain",
+   "group": "fading",
+   "value": 0,
+   "unit": "steps of 255",
+   "source": "function 0x52f190 (restore defaults)"
+  },
+  {
+   "name": "do not fade tracks at or under",
+   "group": "fading",
+   "value": 65,
+   "unit": "seconds",
+   "source": "function 0x7841e0"
+  },
+  {
+   "name": "curve linear",
+   "group": "fading",
+   "value": "100*t",
+   "source": "function 0x50e7ec"
+  },
+  {
+   "name": "curve S-Curve",
+   "group": "fading",
+   "value": "(cos(180*t - 180 for fade in) + 1) * 50",
+   "source": "function 0x50e6c0"
+  },
+  {
+   "name": "curve exponential",
+   "group": "fading",
+   "value": "100*t^4",
+   "source": "function 0x50e768"
+  },
+  {
+   "name": "level applied",
+   "group": "fading",
+   "value": "level/100*curve + (100-level)",
+   "source": "functions 0x50e6c0, 0x50e768, 0x50e7ec"
+  },
+  {
+   "name": "default curve",
+   "group": "fading",
+   "value": "S-Curve",
+   "source": "function 0x50e84c"
+  },
+  {
+   "name": "fade-out button time",
+   "group": "fading",
+   "value": 3000,
+   "unit": "ms",
+   "source": "function 0x52e000"
+  },
+  {
+   "name": "crossfade detection window",
+   "group": "fading",
+   "value": 10,
+   "unit": "ms peak",
+   "estimated": true
+  },
+  {
+   "name": "front trigger",
+   "group": "gap killer",
+   "value": -20,
+   "unit": "dB",
+   "source": "window design resource TFRMGAPKILLER"
+  },
+  {
+   "name": "back trigger",
+   "group": "gap killer",
+   "value": -24,
+   "unit": "dB",
+   "source": "window design resource TFRMGAPKILLER"
+  },
+  {
+   "name": "blip time",
+   "group": "gap killer",
+   "value": 10,
+   "unit": "ms",
+   "source": "window design resource TFRMGAPKILLER"
+  },
+  {
+   "name": "end song after silence of",
+   "group": "gap killer",
+   "value": 15,
+   "unit": "seconds",
+   "source": "window design resource TFRMGAPKILLER"
+  },
+  {
+   "name": "volume fader range",
+   "group": "players",
+   "value": 350,
+   "unit": "steps",
+   "source": "function 0x715ca0"
+  },
+  {
+   "name": "volume fader unity",
+   "group": "players",
+   "value": 255,
+   "unit": "steps",
+   "source": "functions 0x715ca0, 0x6f7144 (255 = 0 dB)"
+  },
+  {
+   "name": "volume in dB",
+   "group": "players",
+   "value": "20*log10(volume/255)",
+   "source": "functions 0x4d53f8, 0x438328"
+  },
+  {
+   "name": "pitch and tempo range",
+   "group": "players",
+   "value": 25,
+   "unit": "+/- %",
+   "source": "function 0x715ca0"
+  },
+  {
+   "name": "playing BPM",
+   "group": "players",
+   "value": "bpm*(tempo/100 + pitch/100 + 1)",
+   "source": "function 0x52e44c"
+  },
+  {
+   "name": "BPM shown when",
+   "group": "players",
+   "value": "above 0 and below 225",
+   "source": "function 0x6f7144"
+  },
+  {
+   "name": "time display modes",
+   "group": "players",
+   "value": "CURRENT, REMAINING, TOTAL",
+   "source": "texts 0x7166b4-0x7166d8"
+  },
+  {
+   "name": "cue points",
+   "group": "players",
+   "value": "start, intro, outro, end, crossfade, fade, plus 10 named",
+   "source": "function 0x52d5f8"
+  },
+  {
+   "name": "master volume fader range",
+   "group": "players",
+   "value": 255,
+   "unit": "steps",
+   "source": "window design resource TFRMMASTERVOLUME"
+  },
+  {
+   "name": "master volume start",
+   "group": "players",
+   "value": 200,
+   "unit": "steps",
+   "source": "window design resource TFRMMASTERVOLUME"
+  },
+  {
+   "name": "bands",
+   "group": "equaliser",
+   "value": "60 170 310 600 1k 3k 6k 12k 14k 16k",
+   "unit": "Hz",
+   "source": "window design resource TFRMEQ"
+  },
+  {
+   "name": "range",
+   "group": "equaliser",
+   "value": 12,
+   "unit": "+/- dB",
+   "source": "window design resource TFRMEQ"
+  },
+  {
+   "name": "gate level",
+   "group": "processing (AGC)",
+   "value": -40,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "max gain",
+   "group": "processing (AGC)",
+   "value": 20,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "bass frequency",
+   "group": "processing (AGC)",
+   "value": 65,
+   "unit": "Hz",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "bass gain",
+   "group": "processing (AGC)",
+   "value": 6,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "expander level",
+   "group": "processing (AGC)",
+   "value": 30,
+   "unit": "%",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "expander threshold",
+   "group": "processing (AGC)",
+   "value": -20,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "two-band drive",
+   "group": "processing (AGC)",
+   "value": 3,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "two-band compressor threshold",
+   "group": "processing (AGC)",
+   "value": -8,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "two-band compressor ratio",
+   "group": "processing (AGC)",
+   "value": 4,
+   "unit": ":1",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "limiter threshold low",
+   "group": "processing (AGC)",
+   "value": -9.2,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "limiter threshold high",
+   "group": "processing (AGC)",
+   "value": -3,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "clipper level",
+   "group": "processing (AGC)",
+   "value": -0.2,
+   "unit": "dB",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "output level",
+   "group": "processing (AGC)",
+   "value": 100,
+   "unit": "%",
+   "source": "shipped default preset"
+  },
+  {
+   "name": "music fade",
+   "group": "voice",
+   "value": 1000,
+   "unit": "ms",
+   "source": "function 0x5769a8"
+  },
+  {
+   "name": "music fade level",
+   "group": "voice",
+   "value": 80,
+   "unit": "%",
+   "source": "function 0x5769a8"
+  },
+  {
+   "name": "music fade curve",
+   "group": "voice",
+   "value": "S-Curve",
+   "source": "function 0x5769a8"
+  },
+  {
+   "name": "buttons per page",
+   "group": "sound effects",
+   "value": 16,
+   "unit": "buttons",
+   "source": "function 0x76d710"
+  },
+  {
+   "name": "volume range",
+   "group": "sound effects",
+   "value": 350,
+   "unit": "steps",
+   "source": "function 0x76cff8"
+  },
+  {
+   "name": "max player idle time",
+   "group": "recovery",
+   "value": 5,
+   "unit": "seconds",
+   "source": "window design resource TFRMAUTORECOVERY"
+  },
+  {
+   "name": "user response time",
+   "group": "recovery",
+   "value": 5,
+   "unit": "seconds",
+   "source": "window design resource TFRMAUTORECOVERY"
+  },
+  {
+   "name": "enabled",
+   "group": "recovery",
+   "value": true,
+   "source": "window design resource TFRMAUTORECOVERY"
+  },
+  {
+   "name": "actions",
+   "group": "scheduler",
+   "value": "Load clockwheel, Add files to queue, Execute PAL script, Start/Stop encoders",
+   "source": "window design resource TFRMSCHEDULEACTION"
+  },
+  {
+   "name": "days",
+   "group": "scheduler",
+   "value": "Day, Monday..Sunday, Mon-Fri, Sat-Sun, Fri-Sun",
+   "source": "texts 0x6477c0-0x647868"
+  },
+  {
+   "name": "default server port",
+   "group": "streaming",
+   "value": 8000,
+   "unit": "port",
+   "source": "window design resource TFRMSHOUTCAST"
+  },
+  {
+   "name": "default mount",
+   "group": "streaming",
+   "value": "/live",
+   "source": "window design resource TFRMICECAST"
+  },
+  {
+   "name": "caption template",
+   "group": "streaming",
+   "value": "$combine$",
+   "source": "window design resource TFRMSHOUTCAST"
+  },
+  {
+   "name": "MP3 bitrates",
+   "group": "streaming",
+   "value": "8 16 24 32 40 48 56 64 80 96 112 128 144 160 192 224 256 320",
+   "unit": "kbps",
+   "source": "window design resource TFRMMP3SETTINGS"
+  },
+  {
+   "name": "formats offered here",
+   "group": "streaming",
+   "value": "MP3, AAC-LC (Windows encoder, 96-192 kbps, 44.1 or 48 kHz), Ogg Vorbis, WAVE archive",
+   "estimated": true
+  },
+  {
+   "name": "MP3 bitrates of the original not offered here",
+   "group": "streaming",
+   "value": "56 and 144 (the MP3 encoder used here cannot select them)",
+   "unit": "kbps",
+   "source": "window design resource TFRMMP3SETTINGS"
+  },
+  {
+   "name": "Ctrl+1",
+   "group": "controls",
+   "value": "Auto DJ",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Ctrl+2",
+   "group": "controls",
+   "value": "Play only Queue",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Ctrl+3",
+   "group": "controls",
+   "value": "Manual DJ",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "F1",
+   "group": "controls",
+   "value": "Play",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "F2",
+   "group": "controls",
+   "value": "Pause",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "F3",
+   "group": "controls",
+   "value": "Stop",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "F4",
+   "group": "controls",
+   "value": "Next",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Shift+F1",
+   "group": "controls",
+   "value": "Fade to Play",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Shift+F2",
+   "group": "controls",
+   "value": "Fade to Pause",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Shift+F4",
+   "group": "controls",
+   "value": "Fade to Next",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "F5 F6 F7",
+   "group": "controls",
+   "value": "Desktop A, B, C",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "F12",
+   "group": "controls",
+   "value": "Mute studio",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Ctrl+H",
+   "group": "controls",
+   "value": "Hide/Show",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "Ctrl+B",
+   "group": "controls",
+   "value": "Backup",
+   "source": "window design resource TFOMDIGUI"
+  },
+  {
+   "name": "main window client size",
+   "group": "layout",
+   "value": "1272x880",
+   "unit": "px",
+   "source": "default layout file 1280x934"
+  },
+  {
+   "name": "deck window size",
+   "group": "layout",
+   "value": "402x211",
+   "unit": "px",
+   "source": "default layout file"
+  },
+  {
+   "name": "desktop A windows",
+   "group": "layout",
+   "value": "Deck A, Deck B, Aux 1, Crossfade, Sound FX, Voice FX, Voice Tracking, Queue, History, Playlist, statistics, volume",
+   "source": "default layout file"
+  },
+  {
+   "name": "layout presets",
+   "group": "layout",
+   "value": "1280x934, 1024x720, 800x600",
+   "source": "texts 0x79e40c-0x79e434"
+  },
+  {
+   "name": "skip web output for songs under",
+   "group": "output",
+   "value": 45,
+   "unit": "seconds",
+   "source": "window design resource TFRMHTMOUPUT"
+  },
+  {
+   "name": "stat polling interval",
+   "group": "output",
+   "value": 30,
+   "unit": "seconds",
+   "estimated": true
+  }
+ ]
+}
