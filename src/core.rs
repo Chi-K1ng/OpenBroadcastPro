@@ -140,6 +140,20 @@ impl Core {
         });
         c.apply_sound();
         c.say("Studio", "info", "Open Broadcast Pro started");
+        c.relink_old_folder();
+        {
+            // Earlier versions switched to "Play only Queue" by themselves when the rules left
+            // no song; put the Virtual DJ back on once.
+            let mut g = c.cfg.lock();
+            if !g.dj_checked {
+                g.dj_checked = true;
+                if g.dj == DjMode::Queue {
+                    g.dj = DjMode::Auto;
+                }
+                drop(g);
+                c.mark();
+            }
+        }
         c.first_run();
         for e in c.cfg.lock().encoders.clone() {
             c.enc.lock().push(crate::encoder::Enc::new(e));
@@ -503,21 +517,40 @@ impl Core {
                     None => break,
                 }
             }
-            let empty = self.lib.lock().songs.iter().all(|s| s.kind != 'S');
+            // The rules leave nothing (a small library): keep the music going with the song
+            // that has waited longest, instead of stopping.
+            if let Some(id) = self.any_song() {
+                let mut a = self.auto.lock();
+                if a.fail_said.map(|t| t.elapsed() > Duration::from_secs(600)).unwrap_or(true) {
+                    a.fail_said = Some(Instant::now());
+                    drop(a);
+                    self.say("Virtual DJ", "warning", "Every song is held back by the repeat rules; playing the one heard longest ago. Add more music or shorten the rules in Config > Playlist Rules.");
+                }
+                return Some((id, None, None));
+            }
             let mut a = self.auto.lock();
             if a.fail_said.map(|t| t.elapsed() > Duration::from_secs(60)).unwrap_or(true) {
                 a.fail_said = Some(Instant::now());
-                a.warn = Some(if empty {
-                    "There is no music in the library yet. Add some songs to get started.".into()
-                } else {
-                    "No song could be queued after 20 tries. The rotation rules may be too strict, or the library too small. DJ mode is now \"Play only Queue\" until you change it.".into()
-                });
+                a.warn = Some("There is no music in the library yet. Add some songs to get started.".into());
                 drop(a);
-                self.say("Virtual DJ", "error", "No song could be queued after 20 tries");
-                self.cfg.lock().dj = DjMode::Queue;
+                self.say("Virtual DJ", "error", "No music to play");
             }
         }
         None
+    }
+    /// The playable music song heard longest ago, ignoring the repeat rules.
+    fn any_song(&self) -> Option<Id> {
+        let l = self.lib.lock();
+        let on: Vec<Id> = {
+            let st = self.eng.st.lock();
+            st.decks.iter().filter(|d| d.loaded()).filter_map(|d| d.song).collect()
+        };
+        l.songs
+            .iter()
+            .filter(|s| s.kind == 'S' && !s.gone && !on.contains(&s.id) && (s.limit == 0 || s.count < s.limit))
+            .filter(|s| s.file.contains("://") || Path::new(&s.file).exists())
+            .min_by_key(|s| s.played.unwrap_or(chrono::NaiveDateTime::MIN))
+            .map(|s| s.id)
     }
 
     // ---- Decks -----------------------------------------------------------------------
@@ -603,7 +636,14 @@ impl Core {
     pub fn play(self: &C, deck: usize, fade: bool) {
         let empty = !self.eng.st.lock().decks[deck].loaded();
         if empty && deck < 2 && !self.cue_up(deck) {
-            return;
+            // Nothing queued (or DJ mode plays only the queue): Play still plays something.
+            match self.any_song() {
+                Some(id) if self.load_song(deck, id, None) => {}
+                _ => {
+                    self.say(DECK_NAMES[deck], "warning", "Nothing to play: add music to the library or the queue");
+                    return;
+                }
+            }
         }
         let x = self.xcfg(deck);
         let mut st = self.eng.st.lock();
@@ -684,11 +724,56 @@ impl Core {
         let own = id.and_then(|i| self.lib.lock().song(i).and_then(|s| s.fade.clone()));
         own.unwrap_or_else(|| self.cfg.lock().x.clone())
     }
+    /// Songs kept in the data folder of the program's earlier name point to this folder again,
+    /// and come back if they were set aside as missing while the folder was being moved.
+    pub fn relink_old_folder(&self) {
+        let old = match self.dir.parent() {
+            Some(p) => p.join("Jorge Studio Broadcaster"),
+            None => return,
+        };
+        let old_s = old.to_string_lossy().to_lowercase();
+        let mut l = self.lib.lock();
+        let mut n = 0;
+        for s in l.songs.iter_mut() {
+            let low = s.file.to_lowercase();
+            if !low.starts_with(&old_s) {
+                continue;
+            }
+            let rest = match s.file.get(old_s.len()..) {
+                Some(r) => r.trim_start_matches(['\\', '/']).to_string(),
+                None => continue,
+            };
+            let new = self.dir.join(&rest);
+            if new.exists() {
+                s.file = new.to_string_lossy().into_owned();
+                s.gone = false;
+                n += 1;
+            }
+        }
+        if n > 0 {
+            l.reindex();
+            l.touch();
+            drop(l);
+            self.say("Library", "info", &format!("{n} songs moved to the new data folder"));
+        }
+    }
+    /// Sends the studio's sound to another output (empty: the Windows default).
+    pub fn set_output(&self, name: &str) {
+        self.cfg.lock().out_dev = name.to_string();
+        self.eng.dev.lock().main = name.to_string();
+        self.eng.reopen.store(true, Relaxed);
+        self.mark();
+        self.say("Studio", "info", &format!("Sound output: {}", if name.is_empty() { "Windows default" } else { name }));
+    }
     pub fn fx_play(&self, id: Id) {
         let file = match self.lib.lock().song(id) {
             Some(s) => s.file.clone(),
             None => return,
         };
+        if !file.contains("://") && !Path::new(&file).exists() {
+            self.say("Sound FX", "warning", &format!("Can't play a sound effect: its file is missing ({file})"));
+            return;
+        }
         let cached = self.auto.lock().fx_cache.iter().find(|f| f.0 == id).map(|f| f.1.clone());
         let t = cached.unwrap_or_else(|| {
             let t = Track::open(&file);
@@ -1272,6 +1357,25 @@ mod tests {
     }
     /// Measures where the automatic crossfade starts on fading tracks, against mechanics.json
     /// (trigger -7 dB, overlap 100..6000 ms, no crossfade for tracks of 65 s or less).
+    /// Songs from the old data folder are found again in the new one (the rename bug).
+    #[test]
+    fn songs_follow_renamed_data_folder() {
+        let root = std::env::temp_dir().join("obp-relink-test");
+        let (old, new) = (root.join("Jorge Studio Broadcaster"), root.join("Open Broadcast Pro"));
+        std::fs::create_dir_all(new.join("music")).unwrap();
+        std::fs::write(new.join("music").join("a.mp3"), b"x").unwrap();
+        let c = Core::start(new.clone(), true);
+        let id = {
+            let mut l = c.lib.lock();
+            let id = l.add(Song { file: old.join("music").join("a.mp3").to_string_lossy().into_owned(), kind: 'S', ..Default::default() });
+            l.song_mut(id).unwrap().gone = true;
+            id
+        };
+        c.relink_old_folder();
+        let l = c.lib.lock();
+        let s = l.song(id).unwrap();
+        assert!(!s.gone && Path::new(&s.file).exists() && s.file.contains("Open Broadcast Pro"), "{}", s.file);
+    }
     #[test]
     fn measured_crossfade_point_matches_sheet() {
         let x = XFadeCfg::default();
@@ -1470,5 +1574,50 @@ mod tests {
         assert_eq!(l.songs.len(), c.lib.lock().songs.len());
         c.quit.store(true, Relaxed);
         c.eng.quit.store(true, Relaxed);
+    }
+}
+
+#[cfg(test)]
+mod device_check {
+    use super::*;
+    /// The whole studio on the real sound card with a copy of the user's data:
+    /// `cargo test real_studio -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn real_studio() {
+        let app = PathBuf::from(std::env::var("APPDATA").unwrap());
+        let src = app.join("Open Broadcast Pro");
+        let root = std::env::temp_dir().join("obp-real-studio");
+        let dir = root.join("Open Broadcast Pro");
+        for sub in ["music", "sound"] {
+            let _ = std::fs::create_dir_all(dir.join(sub));
+            for e in std::fs::read_dir(src.join(sub)).unwrap().flatten() {
+                let _ = std::fs::copy(e.path(), dir.join(sub).join(e.file_name()));
+            }
+        }
+        std::fs::copy(src.join("studio.json"), dir.join("studio.json")).unwrap();
+        // The library as the user has it, with its old-folder paths moved under the test root.
+        let esc = |p: &Path| p.to_string_lossy().replace('\\', "\\\\");
+        let lib = std::fs::read_to_string(src.join("library.json")).unwrap().replace(&esc(&app), &esc(&root));
+        std::fs::write(dir.join("library.json"), lib).unwrap();
+        let c = Core::start(dir, false);
+        std::thread::sleep(Duration::from_secs(3));
+        let fx = c.lib.lock().songs.iter().find(|s| s.kind == 'X').map(|s| (s.id, s.file.clone()));
+        println!("fx = {fx:?}");
+        if let Some((id, _)) = fx {
+            c.fx_play(id);
+        }
+        for _ in 0..4 {
+            std::thread::sleep(Duration::from_millis(400));
+            let s = c.eng.st.lock();
+            println!("FX out={} fx_voices={} vu={:?} fx_vol={} fx_air={} main_on={} mute={} main_vol={}", c.eng.out_info.lock(), s.fx.len(), s.vu, s.fx_vol, s.fx_air, s.main_on, s.mute, s.main_vol);
+        }
+        c.play(0, false);
+        for _ in 0..6 {
+            std::thread::sleep(Duration::from_millis(500));
+            let s = c.eng.st.lock();
+            let d = &s.decks[0];
+            println!("DECK title={} state={:?} pos={:.0} vol={} air={} vu={:?} out_vu={:?} log={:?}", d.title, d.state, d.pos, d.vol, d.air, d.vu, s.vu, c.log.lock().last().map(|l| l.msg.clone()));
+        }
     }
 }

@@ -503,7 +503,24 @@ impl Engine {
         let (mut a, mut c) = (vec![0f32; BLOCK * 2], vec![0f32; BLOCK * 2]);
         let mut micb = vec![0f32; BLOCK * 2];
         let mut last_fill = Instant::now();
+        // The Windows default output in use, followed when it changes (headphones plugged in...).
+        let mut followed: Option<String> = None;
+        let mut last_look = Instant::now();
         while !self.quit.load(Relaxed) {
+            if main.is_some() && last_look.elapsed() > Duration::from_secs(2) {
+                last_look = Instant::now();
+                if self.dev.lock().main.is_empty() {
+                    let now = cpal::default_host().default_output_device().and_then(|d| d.name().ok());
+                    if followed.is_some() && now.is_some() && now != followed {
+                        main = None;
+                        cue = None;
+                        last_try = Instant::now() - Duration::from_secs(10);
+                    }
+                    followed = now;
+                } else {
+                    followed = None;
+                }
+            }
             if err.swap(false, AcqRel) {
                 main = None;
                 cue = None;
@@ -942,6 +959,30 @@ mod tests {
             // Where the curve lands: fade out ends at 100 - level, fade in ends at full volume.
             let end = curve_pct(cfg.curve, 1.0, inn, cfg.level);
             assert!((end - if inn { 100.0 } else { 100.0 - cfg.level }).abs() < 0.01);
+        }
+    }
+}
+
+#[cfg(test)]
+mod device_check {
+    use super::*;
+    /// Real sound card: run with `cargo test real_output -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn real_output() {
+        let e = Engine::start(false);
+        let file = std::env::var("APPDATA").unwrap() + "/Open Broadcast Pro/music/Aster Lane - Golden Hour.mp3";
+        let t = crate::track::Track::open(&file);
+        std::thread::sleep(Duration::from_millis(1500));
+        {
+            let mut s = e.st.lock();
+            s.decks[0].load(Source::Track(t.clone()), "t", "a");
+            s.decks[0].play();
+        }
+        for _ in 0..6 {
+            std::thread::sleep(Duration::from_millis(500));
+            let s = e.st.lock();
+            println!("out={} blocks={} pos={:.0} len={} done={} failed={} vu={:?} state={:?}", e.out_info.lock(), s.blocks, s.decks[0].pos, t.len(), t.is_done(), t.failed(), s.vu, s.decks[0].state);
         }
     }
 }

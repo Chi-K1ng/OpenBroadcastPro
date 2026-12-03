@@ -571,6 +571,9 @@ pub struct Config {
     pub theme: usize,
     pub motion: bool,
     pub first_run: bool,
+    /// Set once the old automatic switch to "Play only Queue" has been undone.
+    #[serde(default)]
+    pub dj_checked: bool,
     pub win: Option<(f32, f32)>,
 }
 impl Default for Config {
@@ -628,6 +631,7 @@ impl Default for Config {
             theme: 0,
             motion: true,
             first_run: true,
+            dj_checked: true,
             win: None,
         }
     }

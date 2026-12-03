@@ -20,6 +20,7 @@ The build's own tests (`cargo test mech_check`) read this sheet and check the pr
 | select mode 7 smLemmingLogic | random one of modes 0,1,2,4,6  | function 0x5c0910, names at 0x645644 |
 | queue song tries before giving up | 20 tries | function 0x77ce90 / 0x7a0ac8 |
 | after giving up, DJ mode becomes | Play only Queue  | function 0x7a0ac8 |
+| after giving up, this build instead plays | the music song heard longest ago (rules ignored), so a small library never goes silent  | *estimated* |
 | on play, balance change | balance + 1/weight  | statement at 0x5ce370 (function 0x5cdef8) |
 | on play, date stamps | song, plus every song with the same artist, title or album  | statements at 0x5ce420, 0x5ce46c, 0x5ce4b4 |
 | weight reduction on play | 0.5 weight | window design resource TFRMLOGIC_CATEGORY, statement 0x6466ac |

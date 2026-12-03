@@ -195,6 +195,7 @@ pub struct Studio {
     pub tray: Option<crate::tray::Tray>,
     pub hidden: bool,
     pub last_theme: usize,
+    pub out_list: Vec<String>,
     pub time: f64,
 }
 
@@ -249,6 +250,7 @@ impl Studio {
             tray,
             hidden: false,
             last_theme: th,
+            out_list: vec![],
             time: 0.0,
         };
         if let Some(o) = open {
@@ -757,6 +759,33 @@ impl Studio {
         if btn(ui, at(52.0), "Help", 13.0, false, acc()).clicked() {
             self.dlg.help = Some(0);
         }
+        // Where the sound goes, switchable in one click.
+        let info = self.c.eng.out_info.lock().clone();
+        let bad = !self.c.eng.silent && (info.starts_with("no sound") || info == "starting");
+        let sr = ibtn(ui, at(34.0), Ic::Vol, bad, if bad { red() } else { acc() }, &format!("Sound output: {info}
+Click to choose where the sound plays"));
+        let pid = ui.id().with("out-pick");
+        if sr.clicked() {
+            self.out_list = crate::engine::output_devices();
+            ui.memory_mut(|m| m.toggle_popup(pid));
+        }
+        popup_below_widget(ui, pid, &sr, PopupCloseBehavior::CloseOnClick, |ui| {
+            ui.set_min_width(300.0);
+            ui.label(RichText::new("Play the studio through").color(dim()).size(12.0));
+            let cur = self.c.cfg.lock().out_dev.clone();
+            let mut pick = None;
+            if ui.selectable_label(cur.is_empty(), "Windows default").clicked() {
+                pick = Some(String::new());
+            }
+            for n in &self.out_list {
+                if ui.selectable_label(&cur == n, n).clicked() {
+                    pick = Some(n.clone());
+                }
+            }
+            if let Some(n) = pick {
+                self.c.set_output(&n);
+            }
+        });
         let used = x;
         // Right side: clock, listeners, spectrum.
         let ck = Rect::from_min_max(pos2(r.max.x - 92.0, y), pos2(r.max.x - 6.0, y + h));

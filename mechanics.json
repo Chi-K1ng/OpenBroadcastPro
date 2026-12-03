@@ -63,6 +63,12 @@
    "source": "function 0x7a0ac8"
   },
   {
+   "name": "after giving up, this build instead plays",
+   "group": "rotation",
+   "value": "the music song heard longest ago (rules ignored), so a small library never goes silent",
+   "estimated": true
+  },
+  {
    "name": "on play, balance change",
    "group": "rotation",
    "value": "balance + 1/weight",
